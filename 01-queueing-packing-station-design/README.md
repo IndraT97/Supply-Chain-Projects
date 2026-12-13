@@ -1,8 +1,8 @@
-# 01 · Packing Station Design with Queueing Theory
+# 01 · Packing station design with queueing theory
 
-**Question:** packing is the bottleneck in an e-commerce warehouse, and there is budget for a second packing station. Should both stations share one conveyor, or should each get its own?
+Packing is the bottleneck in an e-commerce warehouse, and there is budget for a second packing station. Should both stations share one conveyor, or should each get its own?
 
-**Answer:** share the conveyor. With the same two packers and the same total capacity, splitting into two lines **about doubles the average wait** and **doubles the worst-case (95th percentile) wait**. The shared layout is also cheaper, because it needs no second conveyor.
+Share the conveyor. With the same two packers and the same total capacity, splitting into two lines about doubles the average wait and doubles the 95th-percentile wait. The shared layout is also cheaper because it needs no second conveyor.
 
 ![Average wait vs packing-time variability](images/wait_vs_variability.png)
 
@@ -12,8 +12,8 @@
 
 | | Layout | How parcels are assigned |
 |---|---|---|
-| **Pooled** | 1 conveyor, 2 stations side by side | The next parcel goes to whichever packer is free first |
-| **Split** | 2 conveyors, 1 station each | Parcels are dealt alternately: A, B, A, B... |
+| Pooled | 1 conveyor, 2 stations side by side | The next parcel goes to whichever packer is free first |
+| Split | 2 conveyors, 1 station each | Parcels are dealt alternately: A, B, A, B... |
 
 Both layouts have the same capacity: 2 packers × 3 parcels/min = 6 parcels/min.
 
@@ -30,7 +30,9 @@ All data is synthetic.
 
 ## Method
 
-**1. Formula: Kingman / Sakasegawa "VUT" approximation** for a queue with *m* parallel servers:
+### 1. Formula
+
+The Kingman/Sakasegawa "VUT" approximation for a queue with *m* parallel servers:
 
 ```
 wait in queue ≈ V × U × T
@@ -40,29 +42,34 @@ U = u^(√(2(m+1)) − 1) / (m(1 − u))       how busy the packers are
 T = tp                                   average packing time
 ```
 
-- **Pooled:** m = 2, and the stations see all of the flow.
-- **Split:** each line is its own queue with m = 1 and half of the flow.
+For the pooled layout, m = 2 and the stations share all of the flow. For the split layout, each line is its own queue with m = 1 and half of the flow.
 
-**2. Discrete-event simulation.** 200,000 parcels go through both layouts, and both layouts get *exactly the same* parcels, so the comparison is fair. Packing times are drawn from a gamma distribution, tuned to each CV. The simulation checks the formula and also measures things the formula can't, such as tail waits and the order in which parcels are processed.
+### 2. Discrete-event simulation
+
+200,000 parcels go through both layouts. Both layouts get the same parcels, so the comparison is fair. Packing times are drawn from a gamma distribution, tuned to each CV. The simulation checks the formula and also measures things the formula can't, such as tail waits and the order in which parcels are processed.
 
 ## Results (packing-time CV = 1)
 
 | Metric | Pooled | Split |
 |---|---|---|
-| Average wait (simulation) | **0.31 min** | 0.73 min |
+| Average wait (simulation) | 0.31 min | 0.73 min |
 | Average wait (formula) | 0.38 min | 0.83 min |
-| 95th-percentile wait | **1.29 min** | 2.78 min |
-| Parcels that start packing before an earlier parcel | **0%** | 37% |
+| 95th-percentile wait | 1.29 min | 2.78 min |
+| Parcels that start packing before an earlier parcel | 0% | 37% |
 
 ![Average wait vs utilization](images/wait_vs_utilization.png)
 
 ## What the numbers say
 
-1. **Variability causes waiting, not a lack of capacity.** With CV = 0, both layouts have zero waiting. The difference only appears once packing times vary.
-2. **Pooling absorbs variability.** In the split layout, one slow parcel stalls half the flow, and the other packer may sit idle with nothing on their line. In the pooled layout, the free packer simply takes the next parcel.
-3. **Waits rise sharply above ~80% utilization,** and they rise faster for the split layout.
-4. **The formula is a conservative planning tool.** When arrivals are perfectly regular, it overestimates the simulated wait (by about 15–25% around CV = 1, and by less as variability grows). Both methods rank the layouts the same way at every point, and a decision based on the formula errs on the safe side.
-5. **What "first in, first out" really means here.** In the pooled layout, parcels always *start* packing in the order they arrived. In the split layout, 37% start ahead of a parcel that arrived earlier. *Finishing* order gets shuffled in both layouts, though: with two packers working in parallel, a short parcel can always finish before a long one that started first. So pooling guarantees fair start order and shorter tail waits. It does not guarantee strict finish order.
+Waiting comes from variability. Both layouts have the same capacity, and with CV = 0 neither has any waiting. The gap opens only once packing times vary.
+
+Pooling absorbs that variability. In the split layout, one slow parcel stalls half the flow while the other packer may sit idle with an empty line. In the pooled layout, the free packer takes the next parcel.
+
+Waits rise sharply above about 80% utilization, and they rise faster for the split layout.
+
+The formula is conservative. With perfectly regular arrivals it overestimates the simulated wait, by about 15–25% around CV = 1 and by less as variability grows. Both methods rank the layouts the same way at every point, so a decision based on the formula errs on the safe side.
+
+Processing order needs care. In the pooled layout, parcels always *start* packing in the order they arrived; in the split layout, 37% start ahead of a parcel that arrived earlier. *Finishing* order gets shuffled in both layouts, because with two packers working in parallel a short parcel can finish before a long one that started first. Pooling guarantees fair start order and shorter tail waits, but not strict finish order.
 
 ## Run it
 

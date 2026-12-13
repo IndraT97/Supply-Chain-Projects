@@ -1,6 +1,6 @@
 # Supply Chain Projects
 
-Hands-on case studies in **core supply chain optimization**. Each one takes a real operational question, solves it with an operations research or statistics method in Python, and explains the result in plain language.
+Hands-on case studies in supply chain optimization. Each one takes an operational question, solves it with an operations research or statistics method in Python, and explains the result in plain language.
 
 Every project folder is self-contained: code, synthetic data, charts, tests, and a README that starts with the business question and the answer.
 
@@ -8,7 +8,7 @@ Every project folder is self-contained: code, synthetic data, charts, tests, and
 
 | # | Project | Question | Methods |
 |---|---|---|---|
-| 01 | [Packing Station Design with Queueing Theory](01-queueing-packing-station-design/) | Should two packing stations share one conveyor or get one each? | Kingman/VUT approximation, discrete-event simulation |
+| 01 | [Packing station design with queueing theory](01-queueing-packing-station-design/) | Should two packing stations share one conveyor or get one each? | Kingman/VUT approximation, discrete-event simulation |
 
 ## Quick start
 
